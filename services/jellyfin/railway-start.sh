@@ -44,14 +44,17 @@ rm -f /data/config/*.dmp 2>/dev/null
 jf_pid=$!
 J=http://127.0.0.1:8096
 log "waiting for Jellyfin (first start can take a minute)"
-for _ in $(seq 1 600); do
+# /health answers before the database migrations finish (then the API is 503),
+# so wait until the public system info shows the setup state.
+completed=
+for _ in $(seq 1 900); do
 	kill -0 "$jf_pid" 2>/dev/null || { warn "Jellyfin exited during startup"; exit 1; }
-	curl -fsS --max-time 3 "$J/health" >/dev/null 2>&1 && break
+	completed=$(curl -fsS --max-time 3 "$J/System/Info/Public" 2>/dev/null | grep -o '"StartupWizardCompleted":[a-z]*' | cut -d: -f2)
+	[ -n "$completed" ] && break
 	sleep 1
 done
 
 AUTH='MediaBrowser Client="Railway", Device="railway-start", DeviceId="railway-start", Version="1.0"'
-completed=$(curl -fsS --max-time 10 "$J/System/Info/Public" | grep -o '"StartupWizardCompleted":[a-z]*' | cut -d: -f2)
 if [ "$completed" = "false" ]; then
 	log "first start: creating admin '$user' and the default libraries"
 	post() { curl -fsS --max-time 30 -o /dev/null -X POST -H 'Content-Type: application/json' -H "Authorization: $AUTH" "$@"; }
