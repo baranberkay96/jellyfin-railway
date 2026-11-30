@@ -1,0 +1,26 @@
+# Front door on Railway's PORT. Jellyfin and File Browser listen on loopback.
+{
+	admin off
+	persist_config off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges 100.0.0.0/8
+	}
+}
+
+:{$PORT:8080} {
+	header -Server
+	request_body /files/* {
+		max_size 50GB
+	}
+	handle /files* {
+		reverse_proxy 127.0.0.1:8081 {
+			flush_interval -1
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8096 {
+			flush_interval -1
+		}
+	}
+}

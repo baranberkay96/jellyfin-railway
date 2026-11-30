@@ -1,0 +1,74 @@
+{
+  "name": "Jellyfin 12.4 Media Server",
+  "description": "Stream your own movies, shows and music, with web uploads and login.",
+  "category": "Other",
+  "tags": [
+    "jellyfin",
+    "media-server",
+    "streaming",
+    "plex-alternative",
+    "movies",
+    "music",
+    "self-hosted"
+  ],
+  "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg",
+  "upstream": {
+    "jellyfin": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771 (Jellyfin 12.4, released 2026-10-26)",
+    "filebrowser": "filebrowser/filebrowser:v2.63.23@sha256:a469ea076d4a1b4b1d86a41d130f2f536cd9da996a2b1fb39c0d7635f9d89b9a",
+    "caddy": "caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+    "checked": "2026-11-30"
+  },
+  "services": {
+    "Jellyfin": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg",
+      "source": {
+        "repo": "baranberkay96/jellyfin-railway",
+        "rootDirectory": "/services/jellyfin"
+      },
+      "startCommand": null,
+      "healthcheckPath": "/health",
+      "healthcheckTimeout": 900,
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 10,
+      "publicDomain": true,
+      "targetPort": 8080,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/data"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Public port (Caddy front door); the domain and the healthcheck use it. 8096 and 8081 are internal.",
+          "required": false
+        },
+        "JELLYFIN_ADMIN_USER": {
+          "defaultValue": "admin",
+          "description": "Admin user created on the first start (also the File Browser login).",
+          "required": false
+        },
+        "JELLYFIN_ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Admin password (generated, 12-128 chars). Set once on the first start; later change it in Jellyfin. Also the File Browser password.",
+          "required": false
+        },
+        "JELLYFIN_PublishedServerUrl": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "URL Jellyfin advertises to apps and DLNA/auto-discovery clients.",
+          "required": false
+        },
+        "TZ": {
+          "defaultValue": "Etc/UTC",
+          "description": "Time zone for schedules and logs, e.g. Europe/Istanbul.",
+          "required": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "20",
+          "description": "Seconds Jellyfin gets to save its database on redeploy.",
+          "required": false
+        }
+      }
+    }
+  },
+  "buckets": []
+}
